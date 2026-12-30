@@ -42,7 +42,7 @@ Order for a complete fresh run (use the same directory for `--outdir` and
   F = 0 / M = 1). Freedman–Lane: reduced-model (`NPX ~ age + sex`) residuals
   are permuted and the full model refit. Statistic: t of the group term.
   Two-sided p = (1 + #|t*| ≥ |t_obs|)/(10,000 + 1), seed 42 (one generator
-  stream over proteins in file order). BH across all 87 p-values. `sd_neuro` /
+  stream over proteins in file order). BH across 85 p-values. `sd_neuro` /
   `sd_non` are residual SDs. ARTN and IL22RA1 are constant across all 34 LC
   participants, so their t / p values are numerical noise.
 - **ACC / MIS-C (03 `acc_misc`)**: LC age = provided `Age`; ACC/MIS-C age from
