@@ -98,7 +98,8 @@ def print_sparse_protein_check(df: pd.DataFrame) -> None:
 def run_primary(outdir: Path, npx_file: Path, pheno_file: Path,
                 max_proteins: int | None = None, sparse_check: bool = False) -> None:
     """Primary model on the prepared cohort after the |total-abundance z| > 3
-    exclusion (z over all 112 samples; removes CACTUS154_T0 only).
+    exclusion (z over all 112 samples; removes one acute COVID-19 / MIS-C
+    participant only).
     Outcome 0 = LC_NonNeuro_strict, 1 = LC_Neuro; sex_01 1 = female."""
     df, protein_cols, _ = cohort.prepare_cohort(verbose=True, npx_file=npx_file,
                                                 pheno_file=pheno_file)
@@ -273,6 +274,7 @@ def run_fgf21(outdir: Path, npx_file: Path, pheno_file: Path) -> None:
 
 PERMUTATION_N = 10000
 PERMUTATION_SEED = 42
+NPX_VARIATION_TOL = 1e-10
 
 
 def load_lc_permutation_frame(npx_file: Path, pheno_file: Path) -> tuple[pd.DataFrame, list[str]]:
@@ -331,46 +333,126 @@ def freedman_lane_group_test(y: np.ndarray, Z: np.ndarray, X: np.ndarray,
     return fit, obs_t, resid, p_perm
 
 
-def run_permutation(outdir: Path, npx_file: Path, pheno_file: Path) -> None:
-    """One generator stream (seed 42) is shared by all proteins in file order,
-    so results depend on that order. BH across all 87 permutation p-values."""
+def run_permutation(outdir: Path, npx_file: Path,
+                    pheno_file: Path) -> None:
+    """
+    LC-only Freedman–Lane permutation analysis.
+
+    One generator stream (seed 42) is shared by all proteins
+    in file order. Non-varying proteins are excluded from
+    inference while preserving the original RNG stream.
+
+    BH correction is applied only to evaluable proteins.
+    """
     rng = np.random.default_rng(PERMUTATION_SEED)
     df, proteins = load_lc_permutation_frame(npx_file, pheno_file)
+
     print("Groups:", df["group"].value_counts().to_dict())
     print("Proteins:", len(proteins))
 
     results = []
+
     for protein in proteins:
         sub = df[["group", "age", "sex", protein]].copy()
         sub[protein] = pd.to_numeric(sub[protein], errors="coerce")
         sub = sub.dropna()
 
         y = sub[protein].to_numpy(float)
-        Z = sm.add_constant(sub[["age", "sex"]].to_numpy(float))
-        X = np.column_stack([Z, sub["group"].to_numpy(float)])
-        fit, obs_t, resid, p_perm = freedman_lane_group_test(y, Z, X, rng, PERMUTATION_N)
-
         is_neuro = sub["group"].to_numpy() == 1
-        results.append({
+
+        row = {
             "protein": protein,
-            "n_neuro": int(sub["group"].sum()),
-            "n_nonneuro": int((sub["group"] == 0).sum()),
-            "beta": fit.params[-1],
-            "t_stat": obs_t,
-            "p_ols": fit.pvalues[-1],
-            "p_perm": p_perm,
-            "sd_neuro": resid[is_neuro].std(ddof=1),        # reduced-model residual SDs
-            "sd_non": resid[sub["group"].to_numpy() == 0].std(ddof=1),
-        })
+            "n_neuro": int(is_neuro.sum()),
+            "n_nonneuro": int((~is_neuro).sum()),
+            "npx_range": np.ptp(y) if len(y) else np.nan,
+            "evaluable": False,
+            "exclusion_reason": "",
+            "beta": np.nan,
+            "t_stat": np.nan,
+            "p_ols": np.nan,
+            "p_perm": np.nan,
+            "sd_neuro": np.nan,
+            "sd_non": np.nan,
+        }
+
+        # Exclude proteins with effectively zero NPX variation
+        if len(y) == 0 or np.ptp(y) <= NPX_VARIATION_TOL:
+
+            # Preserve the original random-number stream
+            # for subsequent proteins.
+            rng.random((PERMUTATION_N, len(y)))
+
+            row["exclusion_reason"] = (
+                "No evaluable observations" if len(y) == 0
+                else "No NPX variation"
+            )
+
+            results.append(row)
+            continue
+
+        Z = sm.add_constant(
+            sub[["age", "sex"]].to_numpy(float)
+        )
+
+        X = np.column_stack([
+            Z, sub["group"].to_numpy(float)
+        ])
+
+        fit, obs_t, resid, p_perm = freedman_lane_group_test(
+            y, Z, X, rng, PERMUTATION_N
+        )
+
+        if not np.isfinite(obs_t):
+            row["exclusion_reason"] = "Non-finite test statistic"
+        else:
+            row.update({
+                "beta": fit.params[-1],
+                "t_stat": obs_t,
+                "p_ols": fit.pvalues[-1],
+                "p_perm": p_perm,
+                "sd_neuro": resid[is_neuro].std(ddof=1),
+                "sd_non": resid[~is_neuro].std(ddof=1),
+                "evaluable": True,
+            })
+
+        results.append(row)
 
     res = pd.DataFrame(results)
-    res["q_perm_BH"] = multipletests(res["p_perm"], method="fdr_bh")[1]
-    res = res.sort_values("p_perm")
-    res.to_csv(outdir / STAGE_OUTPUTS["permutation"][0], sep="\t", index=False)
 
-    print("\nFour candidate proteins:")
-    print(res[res["protein"].isin(CANDIDATE_PROTEINS)].to_string(
-        index=False, float_format=lambda x: f"{x:.5f}"))
+    # BH correction across evaluable proteins only
+    mask = res["evaluable"] & res["p_perm"].notna()
+
+    res["q_perm_BH"] = np.nan
+
+    if mask.any():
+        res.loc[mask, "q_perm_BH"] = multipletests(
+            res.loc[mask, "p_perm"],
+            method="fdr_bh"
+        )[1]
+
+    res = res.sort_values("p_perm")
+
+    res.to_csv(
+        outdir / STAGE_OUTPUTS["permutation"][0],
+        sep="\t",
+        index=False
+    )
+
+    print("\nPERMUTATION SUMMARY")
+    print("Total proteins:", len(res))
+    print("Evaluable proteins:", mask.sum())
+    print("Excluded proteins:",
+          res.loc[~mask, "protein"].tolist())
+    print("Nominally significant:",
+          (res["p_perm"] < 0.05).sum())
+    print("Minimum q:", res["q_perm_BH"].min())
+    print("FDR significant:",
+          (res["q_perm_BH"] < 0.05).sum())
+
+    print("\nNominally associated proteins:")
+    print(res.loc[res["p_perm"] < 0.05].to_string(
+        index=False, float_format=lambda x: f"{x:.5f}"
+    ))
     print("\nProteins with permutation BH q < 0.05:", (res["q_perm_BH"] < 0.05).sum())
 
 

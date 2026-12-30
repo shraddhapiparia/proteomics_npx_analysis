@@ -4,9 +4,9 @@ set -euo pipefail
 METADATA_DIR="${1:-data/metadata}"
 OUTDIR="${2:-data/interim}"
 
-PHENO_BASE="$METADATA_DIR/phenotype_base_fields.txt"
-SYMPTOM_FIELDS="$METADATA_DIR/symptom_fields_selected.txt"
-OLINK_FIELDS="$METADATA_DIR/olink_proteins_fields.txt"
+PHENO_BASE="$METADATA_DIR/base_field_ids.txt"
+SYMPTOM_FIELDS="$METADATA_DIR/symptom_field_ids.txt"
+OLINK_FIELDS="$METADATA_DIR/olink_protein_ids.txt"
 
 mkdir -p "$OUTDIR"
 
@@ -14,10 +14,11 @@ mkdir -p "$OUTDIR"
 [[ -f "$SYMPTOM_FIELDS" ]] || { echo "Missing $SYMPTOM_FIELDS" >&2; exit 1; }
 [[ -f "$OLINK_FIELDS" ]] || { echo "Missing $OLINK_FIELDS" >&2; exit 1; }
 
+# awk 1 ends every line with a newline, so the last field of one file cannot
+# merge with the first field of the next.
 {
   echo "participant.eid"
-  cat "$PHENO_BASE"
-  cat "$SYMPTOM_FIELDS"
+  awk 1 "$PHENO_BASE" "$SYMPTOM_FIELDS"
 } | sed '/^[[:space:]]*$/d' | sort -u > "$OUTDIR/all_pheno_fields.txt"
 
 awk '{print "olink_instance_0." $1}' "$OLINK_FIELDS" \

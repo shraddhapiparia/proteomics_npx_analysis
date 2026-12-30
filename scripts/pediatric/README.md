@@ -24,8 +24,8 @@ Order for a complete fresh run (use the same directory for `--outdir` and
   LC_Neuro (16) vs LC_NonNeuro_strict (18),
   `outcome ~ protein + harmonized_age + sex_01` (logistic; outcome 1 = LC_Neuro,
   sex_01 1 = female), 87 proteins, BH FDR over evaluable proteins. FGF23, IL20,
-  IL22RA1, ARTN and IL2RB are non-evaluable (NE). CACTUS154_T0
-  (|total-abundance z| > 3) is excluded from all regressions only.
+  IL22RA1, ARTN and IL2RB are non-evaluable (NE). One acute
+  COVID-19 / MIS-C participant (|total-abundance z| > 3) is excluded from all regressions only.
 - **Sensitivity (02)**: Firth (`firth_regression.R`); FGF21 + fatigue and +
   non-neurological symptom burden (N SYSTEMS − neuro); LC-only permutation; sex
   effects (reviewer).
@@ -42,12 +42,12 @@ Order for a complete fresh run (use the same directory for `--outdir` and
   F = 0 / M = 1). Freedman–Lane: reduced-model (`NPX ~ age + sex`) residuals
   are permuted and the full model refit. Statistic: t of the group term.
   Two-sided p = (1 + #|t*| ≥ |t_obs|)/(10,000 + 1), seed 42 (one generator
-  stream over proteins in file order). BH across all 87 p-values. `sd_neuro` /
+  stream over proteins in file order). BH across 85 p-values. `sd_neuro` /
   `sd_non` are residual SDs. ARTN and IL22RA1 are constant across all 34 LC
-  participants, so their t / p values are numerical noise.
+  participants, so they are excluded from the test and the correction.
 - **ACC / MIS-C (03 `acc_misc`)**: LC age = provided `Age`; ACC/MIS-C age from
-  dates; sex F = 0 / M = 1; ComBat NPX (111 samples, so CACTUS154_T0 is
-  absent); BH over the 4 candidates within each comparison.
+  dates; sex F = 0 / M = 1; ComBat NPX (111 samples; one acute
+  COVID-19 / MIS-C participant, the outlier, is absent); BH over the 4 candidates within each comparison.
 - **Outlier-retained (03 `outlier_retained`)**: all 112 samples, same ComBat
   procedure as `combat_adjustment_sva.R`. Given the original 111 samples it
   reproduces `combat_adjusted_npx.tsv` exactly.

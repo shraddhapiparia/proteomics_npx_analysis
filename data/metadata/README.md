@@ -1,19 +1,9 @@
 # Metadata files
 
-This directory stores small, version-controlled inputs used to generate UK Biobank extraction queries.
+Small, version-controlled inputs for the UK Biobank extraction. They contain field names only, no participant data.
 
-## Files
+- `base_field_ids.txt`: core phenotype, covariate and Olink technical fields.
+- `symptom_field_ids.txt`: 28 pairs of symptom fields (symptom present, duration) used for Long COVID grouping.
+- `olink_protein_ids.txt`: Olink protein names, one per line.
 
-- `phenotype_base_fields.txt`  
-  Core phenotype and covariate field identifiers.
-
-- `symptom_fields_selected.txt`  
-  Selected symptom-related field identifiers used for Long COVID subgrouping.
-
-- `olink_proteins_fields.txt`  
-  Olink protein field identifiers to be extracted from the UK Biobank proteomics dataset.
-
-## Notes
-
-These files are maintained manually and serve as the main user-edited inputs to the extraction pipeline.
-Generated files derived from them are written to `data/interim/`.
+`scripts/ukbb/02_build_field_lists.sh` combines these into the extraction field lists, written to `data/interim/`, which is not tracked.
