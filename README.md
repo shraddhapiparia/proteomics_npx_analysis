@@ -4,7 +4,6 @@
 
 This repository holds the analysis code for that question: a pediatric study of 87 plasma proteins in 111 children, and a PySpark workflow that carries the same phenotype contrast into UK Biobank adults.
 
-> **Status:** manuscript in revision. The results are exploratory: no protein survived multiple-testing correction in the primary comparison.
 
 ## Why this question
 
@@ -138,7 +137,7 @@ Individual-level pediatric data are not distributed here. UK Biobank data are av
 
 ## Citation
 
-Piparia S, *et al.* Plasma proteomic signatures of neurological involvement in pediatric long COVID. Manuscript in revision.
+Piparia S, *et al.* Plasma proteomic signatures of neurological involvement in pediatric long COVID. Manuscript accepted.
 
 Parent study: Buonsenso D, Cotugno N, Amodio D, *et al.* Distinct pro-inflammatory/pro-angiogenetic signatures distinguish children with long COVID from controls. *Pediatric Research* 2025;98(3):928–935.
 
