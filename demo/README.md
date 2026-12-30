@@ -18,4 +18,4 @@ The runner copies `scripts/` into `demo/workspace/` and works there, so it canno
 
 HGF and CXCL9 were chosen because they are *not* the study's candidates. The random seed was chosen so that both are recovered and no study candidate appears by chance. A few other proteins still pass p < 0.05, as expected when testing 87 at once.
 
-**Not covered:** the `outlier_retained` stage, which expects a specific study sample; pathway enrichment, which downloads gene sets; the manuscript figures; and the UK Biobank workflow. Repeats and permutations in the discrimination, gPCA and PERMANOVA stages are reduced for speed.
+**Not covered:** the `outlier_retained` stage; pathway enrichment, which downloads gene sets; the manuscript figures; and the UK Biobank workflow. Repeats and permutations in the discrimination, gPCA and PERMANOVA stages are reduced for speed.

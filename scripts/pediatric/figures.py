@@ -259,7 +259,7 @@ def make_sample_heatmap(outdir: Path, metadata_file: Path, dpi: int = 600) -> No
     parser.add_argument(
         "--exclude",
         nargs="*",
-        default=["CACTUS154_T0"],
+        default=[],
     )
 
     parser.add_argument("--id-col", default="SampleID")

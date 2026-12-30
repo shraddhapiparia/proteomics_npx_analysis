@@ -98,7 +98,8 @@ def print_sparse_protein_check(df: pd.DataFrame) -> None:
 def run_primary(outdir: Path, npx_file: Path, pheno_file: Path,
                 max_proteins: int | None = None, sparse_check: bool = False) -> None:
     """Primary model on the prepared cohort after the |total-abundance z| > 3
-    exclusion (z over all 112 samples; removes CACTUS154_T0 only).
+    exclusion (z over all 112 samples; removes one acute COVID-19 / MIS-C
+    participant only).
     Outcome 0 = LC_NonNeuro_strict, 1 = LC_Neuro; sex_01 1 = female."""
     df, protein_cols, _ = cohort.prepare_cohort(verbose=True, npx_file=npx_file,
                                                 pheno_file=pheno_file)

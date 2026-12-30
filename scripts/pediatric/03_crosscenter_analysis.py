@@ -18,8 +18,9 @@ pick with --stage:
                     expanded + CACTUS indicator, Healthy.
   acc_misc          LC_Neuro vs acute COVID (ACC) and vs MIS-C separately,
                     4 candidates, ComBat NPX, BH within each comparison.
-  outlier_retained  CACTUS154_T0 retained: ComBat refit on 112 samples (same
-                    procedure as combat), expanded comparison refit.
+  outlier_retained  Total-abundance outlier (one acute COVID-19 / MIS-C participant)
+                    retained: ComBat refit on 112 samples (same procedure as
+                    combat), expanded comparison refit.
   gpca              gPCA batch diagnostic (gpca_combat_residual_check.R),
                     1,000 permutations, seed 1 (stored results were unseeded).
   permanova         PERMANOVA R2 pre/post ComBat (z-scored proteins, seed 0,
@@ -429,7 +430,8 @@ def run_combat_regression(outdir: Path, combat_file: Path) -> None:
 # Conventions of this analysis (kept exactly as validated):
 #   LC age = provided Age column; ACC/MIS-C age = (Data Vial - DOB)/365.25 from
 #   parse_date_col (Excel serials or day-first strings); sex_01 = 0 F / 1 M;
-#   CACTUS154_T0 is excluded implicitly (absent from the 111-sample ComBat file);
+#   one acute COVID-19 / MIS-C participant (the total-abundance outlier) is excluded
+#   implicitly (absent from the 111-sample ComBat file);
 #   BH across the 4 candidates within each comparison.
 
 ACC_MISC_REFERENCE = {"ACC": "SARS-COV2", "MIS-C": "MIS-C"}   # label -> phenotype Group
@@ -547,14 +549,13 @@ def run_acc_misc(outdir: Path, combat_file: Path, pheno_file: Path) -> None:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# Stage: outlier_retained — CACTUS154_T0 kept; ComBat refit on 112 samples
+# Stage: outlier_retained — one acute COVID-19 / MIS-C participant (the total-abundance
+# outlier) kept; ComBat refit on 112 samples
 # ═════════════════════════════════════════════════════════════════════════════
 # Same ComBat preprocessing as combat_adjustment_sva.R: batch = site_source,
 # mod = ~ is_LC_Neuro, par.prior = TRUE, protein-wise mean imputation for ComBat
 # only, original NA mask restored. Given the original 111 samples this code
 # reproduces combat_adjusted_npx.tsv exactly.
-
-OUTLIER_ID = "CACTUS154_T0"
 
 R_COMBAT_RETAINED = r'''
 suppressPackageStartupMessages(library(sva))
@@ -589,7 +590,8 @@ cat("ComBat: saved", nrow(out), "samples, missing values restored:",
 
 
 def prepare_outlier_retained_frame() -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
-    """All 112 samples; checks the |aggregate NPX z| > 3 rule flags only the outlier."""
+    """All 112 samples; requires the |aggregate NPX z| > 3 rule to flag exactly one
+    sample, in the CACTUS group."""
     npx, pheno, protein_cols = cohort.load_data(verbose=False)
     df = cohort.assign_groups(npx, pheno, verbose=False)
     df, age_qc = cohort.derive_ages(df, verbose=False)
@@ -600,8 +602,6 @@ def prepare_outlier_retained_frame() -> tuple[pd.DataFrame, pd.DataFrame, list[s
         raise ValueError("Duplicate SampleID entries in NPX / phenotype merge")
     if len(df) != 112:
         raise ValueError(f"Expected 112 total samples before outlier exclusion; found {len(df)}")
-    if df.loc[df.SampleID.eq(OUTLIER_ID), "group"].tolist() != ["CACTUS"]:
-        raise ValueError(f"{OUTLIER_ID} missing or not in the CACTUS group")
     if (df.group == "Unknown").any():
         raise ValueError("Unclassified samples found; check phenotype group mapping")
 
@@ -610,8 +610,9 @@ def prepare_outlier_retained_frame() -> tuple[pd.DataFrame, pd.DataFrame, list[s
                              / df.aggregate_npx_signal.std(ddof=1))
     flagged = df.loc[df.aggregate_npx_z.abs() > 3, ["SampleID", "group", "aggregate_npx_z"]]
     print("Samples flagged by original |aggregate NPX z| > 3 rule:\n", flagged.to_string(index=False))
-    if set(flagged.SampleID) != {OUTLIER_ID}:
-        raise ValueError("Flagged sample IDs differ from the original single-outlier exclusion")
+    if flagged["group"].tolist() != ["CACTUS"]:
+        raise ValueError("Expected exactly one flagged sample, in the CACTUS group; "
+                         f"found groups {flagged['group'].tolist()}")
     if df[["harmonized_age", "sex_01"]].isna().any().any():
         raise ValueError("Age or sex missing: check before comparing model sample sizes")
     expected = {"LC_Neuro": 16, "LC_NonNeuro_strict": 18, "CACTUS": 59, "Healthy": 19}
@@ -697,7 +698,9 @@ def run_gpca(outdir: Path, combat_dir: Path, nperm: int, seed: int | None) -> No
 # Stage: permanova — multivariate batch-removal diagnostic (not DE analysis)
 # ═════════════════════════════════════════════════════════════════════════════
 # R2 = SS_among / SS_total on Euclidean distances, pre vs post ComBat;
-# protein-wise mean imputation within each matrix; CACTUS154_T0 dropped.
+# protein-wise mean imputation within each matrix. Only samples in both matrices
+# are used; the ComBat matrix already excludes one acute COVID-19 / MIS-C participant
+# (the total-abundance outlier).
 # Proteins are z-scored within each matrix and contrast (standardize=True): the
 # validated results/pediatric/permanova_combat_diagnostic_summary.tsv was produced
 # with the original script's --standardize option (verified byte-identical).
@@ -790,7 +793,7 @@ def run_permanova(outdir: Path, combat_file: Path, nperm: int = 9999, seed: int 
                  .set_index("SampleID")["NEURO"].astype(int).to_dict())
 
     prot_cols = [c for c in npx_raw.columns if c in npx_adj.columns]
-    shared = npx_raw.index.intersection(npx_adj.index).drop(OUTLIER_ID, errors="ignore")
+    shared = npx_raw.index.intersection(npx_adj.index)
     groups = pd.Series({s: assign_group_from_sid(s, neuro_map) for s in shared}, name="group")
     groups = groups[groups != "Unknown"]
     shared = groups.index

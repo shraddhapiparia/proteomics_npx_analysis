@@ -6,7 +6,7 @@ NPX values were provided pre-normalized (log2 scale); 87 of 92 proteins passed u
 
 **`total_abundance`:** the sum of a sample's NPX values across all 87 proteins, ignoring missing values. It is used for the outlier rule and as a covariate in one sensitivity model.
 
-**Outlier rule:** samples with |z| > 3 on `total_abundance`, calculated over all 112 samples, are excluded from the regressions. This removes one CACTUS sample. It stays in the QC and demographics tables, and in the `outlier_retained` stage, which keeps it and refits ComBat on all 112 samples.
+**Outlier rule:** samples with |z| > 3 on `total_abundance`, calculated over all 112 samples, are excluded from the regressions. This removes one acute COVID-19 / MIS-C participant. That sample stays in the QC and demographics tables, and in the `outlier_retained` stage, which keeps it and refits ComBat on all 112 samples.
 
 **Missing values:** three proteins have sparse missingness (IL17C: 1, TSLP: 2, ARTN: 1; out of 112). Models drop missing rows separately for each protein. ComBat needs complete data, so missing cells are filled with the protein mean for ComBat only and then set back to missing.
 

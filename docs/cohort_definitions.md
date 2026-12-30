@@ -20,7 +20,7 @@
 - **LC_NonNeuro_expanded:** LC_NonNeuro_strict + CACTUS. This is a broader, mixed COVID-19-related reference group, not a Long COVID subgroup.
 - **Healthy:** sample ID starts with `HC`
 
-**Outlier rule:** samples with |z| > 3 on total abundance, calculated over all 112 samples, are excluded from the regressions. This removes one CACTUS sample. The `outlier_retained` stage is the exception: it keeps that sample, refits ComBat on all 112 samples, and repeats the expanded comparison.
+**Outlier rule:** samples with |z| > 3 on total abundance, calculated over all 112 samples, are excluded from the regressions. This removes one acute COVID-19 / MIS-C participant. The `outlier_retained` stage is the exception: it keeps that sample, refits ComBat on all 112 samples, and repeats the expanded comparison.
 
 **Age:** derived for every participant from date of birth and collection date, and compared with the provided age for Long COVID participants. Two stages use the provided age for Long COVID participants instead. See [qc_and_modeling.md](qc_and_modeling.md).
 
