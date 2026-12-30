@@ -1,3 +1,9 @@
+# NOTE (refactor, Task 1): this file is NOT read by any script. Its paths,
+# column names and comparisons do not match the current pediatric workflow.
+# The settings actually used live in scripts/pediatric/cohort.py (paths, group
+# definitions, age/outlier rules) and scripts/pediatric/logistic_models.py
+# (covariates, BH FDR). Kept unchanged below for reference.
+
 project:
   name: pediatric_proteomics
   description: Pediatric Long COVID Olink NPX proteomics analysis
