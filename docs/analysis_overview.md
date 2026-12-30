@@ -38,12 +38,6 @@ The workflow compares Healthy vs LC_Neuro, Healthy vs LC_NonNeuro, and LC_Neuro 
 
 ---
 
-## Earlier PPI work
-
-`scripts/downstream/` holds earlier protein-protein interaction scripts. They are not part of the current workflow.
-
----
-
 ## Key documentation
 
 | Doc | Contents |

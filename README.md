@@ -39,7 +39,7 @@ flowchart TD
 |---|---|---|
 | Center and group are confounded | Primary inference stays within one center, on uncorrected NPX | It is the only contrast in which center cannot explain a difference |
 | Cross-center context is still useful | ComBat with center as batch and LC-Neuro status protected | Reduces center structure, but cannot prove that biology was preserved, so these results stay exploratory |
-| 16 cases, wide intervals | Firth bias-reduced logistic regression as a sensitivity analysis | Limits small-sample bias and separation. It shrank the most extreme odds ratio from 32.1 to 18.8 |
+| 16 cases, wide intervals | Firth bias-reduced logistic regression as a sensitivity analysis | Limits small-sample bias and separation. It shrank the TNFRSF11B odds ratio against healthy controls from 32.1 to 18.8 |
 | Wald p-values are unreliable at n = 34 | Freedman-Lane permutation, 10,000 per protein, adjusted for age and sex | Builds the null distribution from the data while keeping the covariates in the model |
 | 87 proteins tested | Benjamini-Hochberg within each comparison, over evaluable proteins | Nominal hits are reported as candidates, not discoveries |
 | Selecting and testing on the same children inflates AUC | The protein is chosen inside each training fold; 5-fold CV repeated 200 times | The AUC describes the whole selection procedure, not a protein picked in advance |
@@ -62,8 +62,8 @@ flowchart TD
 ## Scaling to UK Biobank (PySpark)
 
 The same question, carried into adults: a PySpark workflow on the UK Biobank Research
-Analysis Platform, built for the Olink resource of about 53,000 participants and up to
-2,922 proteins.
+Analysis Platform, built for the Olink resource of about 53,000 participants and more than
+2,900 proteins.
 
 - **Extraction:** shell scripts use the DNAnexus `dx` toolkit to find participants with
   Olink data and generate the phenotype and protein SQL.
@@ -71,10 +71,10 @@ Analysis Platform, built for the Olink resource of about 53,000 participants and
 - **Phenotyping:** 28 paired "symptom present" and "duration" fields become 21 WHO-style
   symptom flags. These, with COVID-19 history, define the Healthy, COVID without Long COVID,
   LC-Neuro and LC-NonNeuro groups.
-- **Association testing:** per-protein logistic regression adjusted for age and sex, with
-  BH correction within each comparison.
+- **Association testing:** per-protein logistic regression (statsmodels, after the Spark
+  steps) adjusted for age and sex, with BH correction within each comparison.
 
-**Status:** paused in spring 2026, when platform access was suspended. The code is complete
+**Status:** paused in spring 2026, when platform access was suspended. The code is written
 through association testing, but the analysis was not finalized, so no results are
 reported here.
 
@@ -118,6 +118,8 @@ python scripts/pediatric/02_protein_associations.py --stage firth \
 python scripts/pediatric/04_discrimination.py --meta $META --outdir $OUT/auc_validation_revised
 ```
 
+The conda environment is the reference. One secondary sensitivity model gives different evaluable proteins under pip; see the [reproducibility note](docs/qc_and_modeling.md#reproducibility-across-environments).
+
 ComBat runs before Firth because the cross-center Firth comparisons use the ComBat matrix. Existing outputs are never overwritten unless you pass `--overwrite`. Pathway enrichment and figures (`05_pathways_figures.py`) also need protein-list files; those, and every stage, are described in the [pediatric README](scripts/pediatric/README.md).
 
 ## Repository layout
@@ -125,7 +127,6 @@ ComBat runs before Firth because the cross-center Firth comparisons use the ComB
 ```text
 scripts/pediatric/    five entry points (01–05) and R helpers for ComBat, Firth and gPCA
 scripts/ukbb/         UK Biobank extraction, phenotyping and regression
-scripts/downstream/   earlier STRING network analysis; not part of the current workflow
 scripts/shared/       input/output helpers and the overwrite guard
 demo/                 synthetic cohort generator, runner and checks
 docs/                 methods notes and README figure

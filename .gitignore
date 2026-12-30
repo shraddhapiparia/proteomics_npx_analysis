@@ -2,6 +2,9 @@
 data/raw/
 data/interim/
 data/processed/
+# anything else under data/ except the field lists
+data/*
+!data/metadata/
 
 # results generated during analysis
 results/**/*.tsv
@@ -37,8 +40,21 @@ results/
 # loose figures in the repository root (may show individual participants)
 /*.png
 
-# local tool settings
+# local tool settings and configuration
 .claude/
+.vscode/
+.idea/
+.env.*
+.Rprofile
+*.Rproj
+*.local.yml
+
+# temporary output
+*.log
+*.tmp
+
+# private files kept out of the public repo
+private/
 
 # superseded internal notes
 docs/archive/

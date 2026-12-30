@@ -19,17 +19,15 @@ spark = SparkSession.builder.getOrCreate()
 EID          = "participant.eid"
 SEX          = "participant.p31"           # 0=Female, 1=Male
 AGE          = "participant.p21022"        # Age at recruitment
-ICD10        = "participant.p41270"        # Diagnoses - ICD10 (array)
-ICD9         = "participant.p41271"        # Diagnoses - ICD9 (array)
 COVID_FIRST  = "participant.p29157"        # Date first had COVID-19
 COVID_LAST   = "participant.p29159"        # Date most recently had COVID-19
 ANTIBODY     = "participant.p27981_i0"     # Antibody test result (instance 0)
 COVID_TESTS  = "participant.p40100"        # Records of COVID-19 test results (array)
 
 # Proteomics (Olink)
-OLINK_PLATES = "participant.p30900_i0"    # Olink plates measured (instance 0)
-OLINK_BATCH  = "participant.p30901_i0"    # Olink batch (instance 0)
-OLINK_QC     = "participant.p30902_i0"    # Olink QC flag (instance 0)
+OLINK_N_PROTEINS = "participant.p30900_i0"  # Number of proteins measured (instance 0)
+OLINK_PLATE      = "participant.p30901_i0"  # Olink plate (instance 0)
+OLINK_WELL       = "participant.p30902_i0"  # Olink well (instance 0)
 
 # Backtick-quote a column name that may contain dots/special chars
 def q(field):
@@ -84,9 +82,9 @@ SYMPTOM_FIELDS_RAW = [
 ]
 
 EXPECTED_FIELDS = [
-    EID, SEX, AGE, ICD10, ICD9,
+    EID, SEX, AGE,
     COVID_FIRST, COVID_LAST, ANTIBODY, COVID_TESTS,
-    OLINK_PLATES, OLINK_BATCH, OLINK_QC,
+    OLINK_N_PROTEINS, OLINK_PLATE, OLINK_WELL,
 ] + SYMPTOM_FIELDS_RAW
 
 missing_fields = [f for f in EXPECTED_FIELDS if f not in raw_df.columns]
@@ -338,11 +336,8 @@ if AGE in analysis_df.columns:
         Fsum(q(AGE)).alias("sum_age"),   # kept for back-compat
     ]
 
-if OLINK_PLATES in analysis_df.columns:
-    agg_exprs.append(Fsum(q(OLINK_PLATES)).alias("sum_olink_plates"))
-
-if OLINK_QC in analysis_df.columns:
-    agg_exprs.append(avg(q(OLINK_QC)).alias("mean_olink_qc"))
+if OLINK_N_PROTEINS in analysis_df.columns:
+    agg_exprs.append(Fsum(q(OLINK_N_PROTEINS)).alias("sum_proteins_measured"))
 
 print("\n=== Group summary ===")
 analysis_df.groupBy("analysis_group").agg(*agg_exprs).orderBy("analysis_group").show(truncate=False)

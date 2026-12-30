@@ -59,6 +59,19 @@ The permutation and `acc_misc` stages code sex as 0 = female, 1 = male. This doe
 
 Benjamini-Hochberg within each comparison, over **evaluable** proteins only: those with a p-value, a finite beta and no fit warning. The permutation stage corrects over the 85 proteins that vary among Long COVID participants. `acc_misc` corrects over the four candidates within each comparison.
 
+### Reproducibility across environments
+
+`environment.yml` (conda) is the reference environment. It and `requirements.txt` (pip) give the same evaluable proteins and matching q-values in the primary comparison and the three main ComBat comparisons.
+
+The CACTUS-indicator model, a secondary sensitivity analysis, is the exception. Whether some proteins count as evaluable depends on the environment, and this also changes the q-values:
+
+| CACTUS-indicator model | conda (reference) | pip |
+|---|---|---|
+| Uncorrected NPX | 10 evaluable | 12 evaluable |
+| ComBat NPX | 13 evaluable | 15 evaluable |
+
+On uncorrected NPX, FGF21 is evaluable, with nominal p < 0.05, only in the pip environment. Proteins evaluable in both environments have matching p-values, and none is significant after correction in either. Use the conda results for this model.
+
 ### Output columns (main regressions)
 
 ```

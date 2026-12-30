@@ -47,17 +47,4 @@ A protein is evaluable when its model converges without warnings and gives a fin
 
 The permutation test uses a linear model, so its rule differs: it excludes only proteins with no NPX variation among Long COVID participants (ARTN and IL22RA1), leaving 85.
 
----
-
-## LC_Neuro vs LC_NonNeuro_strict: effect of age and sex adjustment
-
-Adding age and sex as covariates changed the number of nominally significant proteins from 2 (FGF21, IL17C) to 4 (FGF21, IL17C, TNFRSF11B, CCL2). This reflects **precision improvement, not confounding removal**: age does not differ significantly between subtypes (p = 0.465), but it correlates with TNFRSF11B (r = −0.38, p = 0.027) and CCL2 (r = +0.32, p = 0.063), adding residual noise in the unadjusted model.
-
-| Protein | Uni β | Uni p | Age+sex β | Age+sex p | Covariate sensitivity |
-|---|---|---|---|---|---|
-| FGF21 | +0.97 | 0.009 | +1.11 | 0.010 | Low — nominal in both models |
-| IL17C | +1.33 | 0.040 | +1.31 | 0.050 | Low — nominal in both models |
-| TNFRSF11B | +1.37 | 0.087 | +2.00 | 0.035 | High — nominal only after adjustment; \|β\| +46% |
-| CCL2 | −0.45 | 0.058 | −0.61 | 0.027 | High — nominal only after adjustment; \|β\| +35% |
-
-No protein is significant after Benjamini-Hochberg correction.
+No protein in the primary comparison is significant after Benjamini-Hochberg correction.

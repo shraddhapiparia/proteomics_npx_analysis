@@ -17,7 +17,7 @@ All UK Biobank scripts require access to the **UK Biobank Research Analysis Plat
 | Olink NPX protein fields | Proteomic measurements |
 | p30900 (number of proteins measured) | Finding participants with Olink data; printed summaries |
 | p30901 (plate), p30902 (well) | Technical fields; printed summaries only |
-| ICD-10/ICD-9 diagnoses, antibody result, COVID-19 test records | Checked for availability only; not used to define groups |
+| Antibody result, COVID-19 test records | Printed summaries only; not used to define groups |
 
 ---
 
@@ -63,4 +63,4 @@ Benjamini-Hochberg correction is applied within each comparison. The output colu
 
 ## Current status
 
-Paused in spring 2026, when platform access was suspended. The code is complete through association testing, but the analysis was not finalized, so no results are reported here.
+Paused in spring 2026, when platform access was suspended. The code is written through association testing, but the analysis was not finalized, so no results are reported here.

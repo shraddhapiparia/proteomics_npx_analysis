@@ -8,7 +8,7 @@ Coding:  outcome = 0 for reference_group, 1 for test_group (LC_Neuro in all
          current comparisons), so beta > 0 means higher NPX in test_group.
 Missing: listwise deletion per protein (protein + covariates).
 FDR:     BH within one comparison, computed over EVALUABLE proteins only
-         (p-value present, no fit warning, finite beta). Non-evaluable proteins
+         (NPX varies, p-value present, no fit warning, finite beta). Non-evaluable proteins
          get FDR = NaN and do not count towards the number of tests.
 """
 
@@ -25,6 +25,10 @@ from statsmodels.stats.multitest import multipletests
 PRIMARY_COV     = ["harmonized_age", "sex_01"]
 SENSITIVITY_COV = ["harmonized_age", "sex_01", "total_abundance"]
 
+# A protein whose NPX range is at or below this value does not vary in the
+# comparison, so its model is not fitted (same rule as the permutation stage).
+NPX_VARIATION_TOL = 1e-10
+
 # ── Single-protein logistic regression ────────────────────────────────────────
 
 def run_logit(df_comp: pd.DataFrame, protein: str, covariates: list[str]) -> dict:
@@ -33,12 +37,19 @@ def run_logit(df_comp: pd.DataFrame, protein: str, covariates: list[str]) -> dic
     Reference group = 0; test group = 1.
     CI_lower / CI_upper are on the OR scale (exp of log-OR confidence interval).
     Missing values dropped listwise.
+    A protein with no NPX variation returns NaN estimates and fit_warning=True,
+    so it is non-evaluable whatever the numerical library versions.
     """
     cols = ["outcome", protein] + covariates
     sub  = df_comp[cols].dropna()
     n      = len(sub)
     n_ref  = int((sub["outcome"] == 0).sum())
     n_test = int((sub["outcome"] == 1).sum())
+
+    if n == 0 or np.ptp(sub[protein].to_numpy(float)) <= NPX_VARIATION_TOL:
+        return dict(beta=np.nan, OR=np.nan, CI_lower=np.nan, CI_upper=np.nan,
+                    p_value=np.nan, n=n, n_ref=n_ref, n_test=n_test,
+                    fit_warning=True)
 
     X = sm.add_constant(sub[[protein] + covariates], has_constant="add")
     fit_warning = False

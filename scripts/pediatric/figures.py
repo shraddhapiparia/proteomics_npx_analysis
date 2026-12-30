@@ -36,8 +36,9 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E40
 from matplotlib_venn import venn3, venn3_circles  # noqa: E402
 
 
-def make_candidate_boxplots(figure_png: Path, dpi: int = 600) -> None:
+def make_candidate_boxplots(figure_png: Path, regression_tsv: Path, dpi: int = 600) -> None:
     """Figure: four primary candidates, uncorrected NPX, LC arms only (moved from plot_candidate_proteins.py).
+    P-values are read from <regression_tsv>, the primary regression table.
     Writes <figure_png>, .pdf and _source_data.tsv."""
     ROOT = Path(__file__).resolve().parent.parent.parent
     SCRIPT_DIR = Path(__file__).resolve().parent
@@ -56,12 +57,18 @@ def make_candidate_boxplots(figure_png: Path, dpi: int = 600) -> None:
         "LC_Neuro": "#7b3294",
     }
 
-    PVALS = {
-        "CCL2": 0.027,
-        "IL17C": 0.050,
-        "TNFRSF11B": 0.035,
-        "FGF21": 0.010,
-    }
+    if not Path(regression_tsv).exists():
+        sys.exit(f"ERROR: primary regression table not found: {regression_tsv}\n"
+                 "  Run 02_protein_associations.py --stage primary first.")
+    reg = pd.read_csv(regression_tsv, sep="\t")
+    missing_cols = {"protein", "p_value", "evaluable"} - set(reg.columns)
+    if missing_cols:
+        sys.exit(f"ERROR: {regression_tsv} is missing columns: {sorted(missing_cols)}")
+    reg = reg[reg["evaluable"].astype(bool) & reg["p_value"].notna()]
+    PVALS = reg.set_index("protein")["p_value"].to_dict()
+    absent = [p for p in PROTEINS if p not in PVALS]
+    if absent:
+        sys.exit(f"ERROR: no evaluable p-value in {regression_tsv} for: {absent}")
 
     def load_primary_raw() -> pd.DataFrame:
         """Load raw NPX and retain the primary same-center LC comparison."""

@@ -13,7 +13,7 @@ The runner copies `scripts/` into `demo/workspace/` and works there, so it canno
 |---|---|
 | HGF raised and CXCL9 lowered in LC-Neuro | Both recovered in the right direction at p < 0.05 |
 | One high-signal sample | Removed before regression |
-| Two constant proteins | Never reach p < 0.05 |
+| Two constant proteins (ARTN, IL22RA1) | Non-evaluable, and never reach p < 0.05 |
 | A shift between centers | ComBat lowers the variance explained by center (`--with-r`) |
 
 HGF and CXCL9 were chosen because they are *not* the study's candidates. The random seed was chosen so that both are recovered and no study candidate appears by chance. A few other proteins still pass p < 0.05, as expected when testing 87 at once.

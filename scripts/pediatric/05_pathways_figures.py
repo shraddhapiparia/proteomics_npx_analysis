@@ -246,7 +246,9 @@ def main() -> None:
     stages = {
         "pathways": lambda: run_pathways(outdir, results_dir),
         "fig_candidates": lambda: make_candidate_boxplots(
-            outdir / "primary_top4_uncorrected_npx_boxplots.png", args.dpi),
+            outdir / "primary_top4_uncorrected_npx_boxplots.png",
+            results_dir / "regression_LC_NonNeuro_strict_vs_LC_Neuro_age_sex_adjusted.tsv",
+            args.dpi),
         "fig_heatmap": lambda: make_sample_heatmap(
             outdir / "expression_heatmaps", args.metadata.resolve(), args.dpi),
         "fig_pathways": lambda: make_pathway_barplot(

@@ -4,6 +4,6 @@ Small, version-controlled inputs for the UK Biobank extraction. They contain fie
 
 - `base_field_ids.txt`: core phenotype, covariate and Olink technical fields.
 - `symptom_field_ids.txt`: 28 pairs of symptom fields (symptom present, duration) used for Long COVID grouping.
-- `olink_query.sql`: SQL that selects the Olink protein columns.
+- `olink_protein_ids.txt`: Olink protein names, one per line.
 
-Files generated from these are written to `data/interim/`, which is not tracked.
+`scripts/ukbb/02_build_field_lists.sh` combines these into the extraction field lists, written to `data/interim/`, which is not tracked.

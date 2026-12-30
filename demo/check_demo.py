@@ -30,6 +30,9 @@ for protein, effect in PLANTED.items():
     check(f"{protein}: planted {'increase' if effect > 0 else 'decrease'} recovered",
           row["p_value"] < 0.05 and (row["beta"] > 0) == (effect > 0),
           f"p = {row['p_value']:.4f}, permutation p = {perm.loc[protein, 'p_perm']:.4f}")
+check("constant proteins are non-evaluable (regression and permutation)",
+      not res.loc[CONSTANT, "evaluable"].any() and not perm.loc[CONSTANT, "evaluable"].any(),
+      ", ".join(CONSTANT))
 check("constant proteins never reach p < 0.05",
       not (res.loc[CONSTANT, "p_value"] < 0.05).any(), ", ".join(CONSTANT))
 
