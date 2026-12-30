@@ -30,3 +30,18 @@ __pycache__/
 .DS_Store
 # private archive of superseded pediatric scripts (not for the public repo)
 scripts/pediatric/archive/
+
+# all generated results, including figures and text summaries
+results/
+
+# loose figures in the repository root (may show individual participants)
+/*.png
+
+# local tool settings
+.claude/
+
+# superseded internal notes
+docs/archive/
+
+# synthetic demo workspace
+demo/workspace/
